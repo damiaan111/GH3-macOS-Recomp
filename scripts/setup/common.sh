@@ -31,7 +31,9 @@ MSVCR80_SHA256="c3ac989c8489a23bb96400b1856f5325ffc67e844f04651ea5d61bc20a991c6d
 MSVCP80_SHA256="372af797353f9335915cd06d4076bab8410775dcaf2dac0593197d7c41bbffb2"
 
 BREW="$(brew --prefix 2>/dev/null || echo /opt/homebrew)"
-LLVM_ROOT="$BREW/opt/llvm@22"
+# GH3_LLVM_ROOT: an LLVM 22 outside Homebrew (its llvm@22 bottle only installs
+# in /opt/homebrew). It needs include/llvm, lib/libLLVMDemangle.a, bin/llvm-undname.
+LLVM_ROOT="${GH3_LLVM_ROOT:-$BREW/opt/llvm@22}"
 # Ghidra: only for scripts/dev (the build uses manifests/ghidra).
 GHIDRA_JAVA="$BREW/opt/openjdk@25"
 GHIDRA_HEADLESS="$BREW/opt/ghidra/libexec/support/analyzeHeadless"

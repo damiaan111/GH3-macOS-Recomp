@@ -30,6 +30,7 @@ step "tools"
 command -v brew > /dev/null || die "Homebrew is needed: https://brew.sh"
 missing=()
 for f in cmake ninja sdl3 ffmpeg llvm@22 glslang spirv-cross sevenzip upx libusb; do
+  [ "$f" = llvm@22 ] && [ -n "${GH3_LLVM_ROOT:-}" ] && continue  # brought along (common.sh)
   brew list --versions "$f" > /dev/null 2>&1 || missing+=("$f")
 done
 if [ ${#missing[@]} -gt 0 ]; then

@@ -36,7 +36,8 @@ def rpaths(path):
     out, lines = [], run("otool", "-l", path).splitlines()
     for i, l in enumerate(lines):
         if l.strip() == "cmd LC_RPATH":
-            out.append(lines[i + 2].strip().split(" ")[1])
+            # "path <dir> (offset N)"; the directory can contain spaces.
+            out.append(lines[i + 2].strip()[len("path "):].rsplit(" (offset", 1)[0])
     return out
 
 
