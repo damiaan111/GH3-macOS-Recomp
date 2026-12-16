@@ -1,0 +1,39 @@
+--- a/platforms/win32/src/win32/xinput.cpp
++++ b/platforms/win32/src/win32/xinput.cpp
+@@ -119,6 +119,11 @@
+   return uint8_t(std::clamp(v, 0, 32767) * 255 / 32767);
+ }
+ 
++// A guitar, as SDL's drivers detect it (PS4/PS5 guitars).
++bool IsGuitar(SDL_Gamepad* gp) {
++  return SDL_GetJoystickType(SDL_GetGamepadJoystick(gp)) == SDL_JOYSTICK_TYPE_GUITAR;
++}
++
+ // XINPUT_GAMEPAD: wButtons, bLeftTrigger, bRightTrigger, sThumbLX/LY/RX/RY.
+ void ReadGamepad(SDL_Gamepad* gp, uint8_t out[12]) {
+   static const std::pair<SDL_GamepadButton, uint16_t> kButtons[] = {
+@@ -137,6 +142,12 @@
+                        Stick(gp, SDL_GAMEPAD_AXIS_LEFTY, true),
+                        Stick(gp, SDL_GAMEPAD_AXIS_RIGHTX, false),
+                        Stick(gp, SDL_GAMEPAD_AXIS_RIGHTY, true)};
++  // SDL reports a guitar's tilt as the right shoulder and its pickup
++  // selector as right stick Y, where an XInput guitar has its tilt.
++  if (IsGuitar(gp)) {
++    sticks[3] = buttons & 0x0200 ? 32767 : 0;
++    buttons &= ~0x0200;
++  }
+   std::memcpy(out, &buttons, 2);
+   out[2] = Trigger(gp, SDL_GAMEPAD_AXIS_LEFT_TRIGGER);
+   out[3] = Trigger(gp, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER);
+@@ -204,7 +215,10 @@
+   caps[0] = 1;  // XINPUT_DEVTYPE_GAMEPAD
+   caps[1] = 1;  // XINPUT_DEVSUBTYPE_GAMEPAD
+   x360rx::SlotState rs;
+-  if (!p->gp && x360rx::Read(p->rx, &rs)) caps[1] = rs.subtype;
++  if (p->gp && IsGuitar(p->gp))
++    caps[1] = 7;  // XINPUT_DEVSUBTYPE_GUITAR_ALTERNATE, the Guitar Hero one
++  else if (!p->gp && x360rx::Read(p->rx, &rs))
++    caps[1] = rs.subtype;
+   const uint16_t buttons = 0xF3FF;
+   std::memcpy(caps + 4, &buttons, 2);
+   caps[6] = caps[7] = 0xFF;
